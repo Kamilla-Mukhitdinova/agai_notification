@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="theme-color" content="#f4a7ff" />
+  <title>Напоминание — Ағай</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#ffd1ff; --bg2:#b8e5ff; --bg3:#ffe1c7;
+      --card:#ffffffdd; --ink:#333a49; --muted:#788096; --ring:#e9d7ff;
+      --shadow:0 20px 60px rgba(76,0,112,.15), 0 4px 18px rgba(91,33,182,.12);
+    }
+    html,body{height:100%;}
+    body{
+      margin:0; font-family:Manrope,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Noto Sans',sans-serif;
+      color:var(--ink); overflow:hidden; /* we animate background elements */
+      background: radial-gradient(1200px 900px at 90% -10%, var(--bg2), transparent 60%),
+                  radial-gradient(1200px 900px at -10% 110%, var(--bg3), transparent 60%),
+                  linear-gradient(120deg, #ffd0f5, #f2b6ff, #cde6ff, #ffd7c6);
+      background-size: 200% 200%;
+      animation:bgShift 16s ease-in-out infinite;
+    }
+    @keyframes bgShift{0%{background-position:0% 0%}50%{background-position:100% 100%}100%{background-position:0% 0%}}
+
+    /* floating confetti / bubbles */
+    .bg{position:fixed; inset:0; pointer-events:none; z-index:0;}
+    .particle{
+      position:absolute; opacity:.65; filter:blur(.2px);
+      background:linear-gradient(135deg, rgba(255,255,255,.95), rgba(255,255,255,.55));
+      box-shadow:0 2px 8px rgba(255,255,255,.35);
+      transform:translate3d(0,0,0);
+      animation:float var(--dur) ease-in-out infinite alternate;
+      mix-blend-mode:soft-light;
+    }
+    .particle.is-square{ border-radius:10px; }
+    .particle.is-circle{ border-radius:999px; }
+    .particle.is-diamond{ transform:rotate(45deg); border-radius:12px; }
+    @keyframes float{ 0%{ transform:translate3d(0,0,0) rotate(0deg); } 100%{ transform:translate3d(var(--tx), var(--ty), 0) rotate(180deg);} }
+
+    /* layout */
+    .wrap{ position:relative; z-index:2; display:grid; place-items:center; height:100%; padding:24px; }
+
+    .card{
+      width:min(820px, 92vw); backdrop-filter:saturate(1.2) blur(10px);
+      background:linear-gradient(180deg, var(--card), #fff7fc);
+      border-radius:28px; box-shadow:var(--shadow); border:1px solid #ffffffaa;
+      padding: clamp(20px, 5vw, 42px); position:relative; isolation:isolate;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .card::before, .card::after{ /* subtle corner strokes */
+      content:""; position:absolute; inset:10px; border-radius:24px; pointer-events:none;
+    }
+    .card::before{ border:1.5px solid rgba(214,151,255,.35); }
+    .card::after { inset:16px; border:1px dashed rgba(214,151,255,.25); }
+
+    .title{
+      font-size: clamp(28px, 6vw, 54px);
+      line-height:1.05; margin:0 0 .25em 0; font-weight:800; letter-spacing:.3px; text-align:center;
+    }
+    .title .grad{ background:linear-gradient(90deg,#ff3fb8,#7b61ff,#2ec5ff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+    .lead{ font-size: clamp(16px, 3.8vw, 28px); line-height:1.35; margin:0 auto .9em; text-align:center; color:#283140; max-width:42ch; font-weight:700; }
+
+    .env{ display:grid; place-items:center; margin:22px auto 10px; width:92px; height:72px; }
+    .env svg{ width:84px; height:64px; filter:drop-shadow(0 10px 16px rgba(0,0,0,.08));
+               animation:pop 2.2s ease-in-out infinite; }
+    @keyframes pop{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-6px) } }
+
+    .sub{ text-align:center; color:var(--muted); font-weight:500; letter-spacing:.2px; margin-top:12px; }
+
+    .badge{ position:absolute; right:22px; top:18px; font-size:12px; color:#6b7280; background:#fff; border:1px solid #f0e9ff; padding:6px 10px; border-radius:999px; box-shadow:0 8px 18px rgba(91,33,182,.08); }
+
+    /* card hover / tilt feedback */
+    .card[data-tilt] { will-change: transform; }
+
+    /* Accessibility: if user prefers reduced motion, simplify */
+    @media (prefers-reduced-motion: reduce){
+      body{animation:none} .particle{animation:none} .env svg{animation:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true" id="bg"></div>
+
+  <main class="wrap">
+    <section class="card" id="card" data-tilt>
+      <span class="badge">Напоминание</span>
+      <h1 class="title"><span class="grad">Ағай,</span></h1>
+      <p class="lead">напоминаю о необходимости дать нам доступ на отправку сообщений на почту</p>
+
+      <div class="env" aria-hidden="true">
+        <!-- inline SVG envelope with a tiny sheen -->
+        <svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Иконка письма">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset="1" stop-color="#f2f2ff"/>
+            </linearGradient>
+          </defs>
+          <rect x="12" y="26" width="176" height="98" rx="14" fill="url(#g)" stroke="#e8e4ff" stroke-width="3"/>
+          <path d="M20 34 L100 92 L180 34" fill="none" stroke="#d9cffc" stroke-width="4"/>
+          <path d="M20 120 L86 70" fill="none" stroke="#e1d8ff" stroke-width="3"/>
+          <path d="M180 120 L114 70" fill="none" stroke="#e1d8ff" stroke-width="3"/>
+          <rect x="92" y="64" width="16" height="10" rx="3" fill="#c3b5ff">
+            <animate attributeName="y" values="64;60;64" dur="2.2s" repeatCount="indefinite"/>
+          </rect>
+        </svg>
+      </div>
+
+      <p class="sub">Хорошего Вам дня ✨</p>
+    </section>
+  </main>
+
+  <script>
+    // === Decorative particles (circles, squares, diamonds) ===
+    const bg = document.getElementById('bg');
+    const TOTAL = 28; // a few, to keep it lightweight
+    const vw = () => Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
+    const vh = () => Math.max(document.documentElement.clientHeight, window.innerHeight || 0);
+
+    for(let i=0;i<TOTAL;i++){
+      const el = document.createElement('span');
+      el.className = 'particle ' + (i%3===0?'is-diamond':(i%2?'is-circle':'is-square'));
+      const size = 6 + Math.random()*18; // 6-24px
+      el.style.width = size+'px';
+      el.style.height = size+'px';
+      el.style.left = Math.random()*vw()+'px';
+      el.style.top  = Math.random()*vh()+'px';
+      el.style.setProperty('--tx', (Math.random()*70-35)+'px');
+      el.style.setProperty('--ty', (Math.random()*70-35)+'px');
+      el.style.setProperty('--dur', (8+Math.random()*12)+'s');
+      el.style.animationDelay = (-Math.random()*12)+'s';
+      bg.appendChild(el);
+    }
+
+    // === Gentle tilt / parallax of the card ===
+    const card = document.getElementById('card');
+
+    function tilt(xRatio, yRatio){
+      const max = 10; // degrees
+      const rx = (yRatio - .5) * -max; // rotateX
+      const ry = (xRatio - .5) *  max; // rotateY
+      card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    }
+
+    // mouse / touch move
+    window.addEventListener('pointermove', (e)=>{
+      const x = e.clientX / vw();
+      const y = e.clientY / vh();
+      tilt(x,y);
+    }, {passive:true});
+
+    // device orientation (mobile)
+    window.addEventListener('deviceorientation', (e)=>{
+      if(e.gamma==null || e.beta==null) return;
+      const x = (e.gamma + 45) / 90; // [-45,45] -> [0,1]
+      const y = (e.beta  + 45) / 90; // [-45,45] -> [0,1]
+      tilt(x,y);
+    });
+
+    // Respect prefers-reduced-motion
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if(mq.matches){ card.style.transform='none'; }
+  </script>
+</body>
+</html>
